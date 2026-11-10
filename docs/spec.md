@@ -13,9 +13,9 @@ Let either plumber create a quote on site quickly, turn it into an invoice with 
 3. **Customer list.** Save name, address, email and phone. Pick a saved customer when making a quote.
 4. **Quote line items:**
    - Labour as one fixed price for the job.
-   - Parts, each on its own line, with a markup added to the cost price.
+   - Parts, each on its own line, with a quantity and a markup added to the cost price.
 5. **VAT.** 20% on its own line. It can be switched on or off for each quote or invoice.
-6. **Totals.** Subtotal, VAT (if on) and total, worked out automatically.
+6. **Totals.** Subtotal, an optional discount (%), VAT (if on) and total, worked out automatically and shown in pounds.
 7. **Quote validity.** 30 days from the quote date, shown on the PDF.
 8. **Convert to invoice.** One tap turns a quote into an invoice and gives it the next invoice number in sequence.
 9. **Invoice details:**
