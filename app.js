@@ -240,9 +240,49 @@ function giveInvoiceNumber(quote) {
   store('quotes', quotes);
 }
 
-function downloadInvoice() {
+// jsPDF's built-in fonts only cover Western European letters, so names like
+// "Łukasz Żółć" come out garbled. DejaVu Sans covers them, so embed it instead.
+const PDF_FONT = 'DejaVuSans';
+const PDF_FONT_URL = 'https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/';
+let pdfFontFiles;
+
+async function fetchFontBase64(file) {
+  const response = await fetch(PDF_FONT_URL + file);
+  if (!response.ok) throw new Error('Font download failed: ' + file);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
+// Download the fonts once, then reuse them for every PDF.
+function loadPdfFonts() {
+  if (!pdfFontFiles) {
+    pdfFontFiles = Promise.all([fetchFontBase64('DejaVuSans.ttf'), fetchFontBase64('DejaVuSans-Bold.ttf')]);
+    pdfFontFiles.catch(() => { pdfFontFiles = null; });
+  }
+  return pdfFontFiles;
+}
+
+function addPdfFonts(doc, [regular, bold]) {
+  doc.addFileToVFS('DejaVuSans.ttf', regular);
+  doc.addFont('DejaVuSans.ttf', PDF_FONT, 'normal');
+  doc.addFileToVFS('DejaVuSans-Bold.ttf', bold);
+  doc.addFont('DejaVuSans-Bold.ttf', PDF_FONT, 'bold');
+}
+
+async function downloadInvoice() {
   if (!window.jspdf) {
     saveMessage.textContent = 'The PDF tool did not load. Check your internet connection and reload the page.';
+    return;
+  }
+  let fonts;
+  try {
+    fonts = await loadPdfFonts();
+  } catch {
+    saveMessage.textContent = 'The PDF font did not load. Check your internet connection and try again.';
     return;
   }
   const quote = saveQuote();
@@ -255,6 +295,8 @@ function downloadInvoice() {
   dueDate.setDate(dueDate.getDate() + PAYMENT_DAYS);
 
   const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+  addPdfFonts(doc, fonts);
+  doc.setFont(PDF_FONT, 'normal');
   const left = 20;
   const right = 190;
   const bottom = 272;
@@ -268,10 +310,10 @@ function downloadInvoice() {
   doc.setTextColor(150);
   doc.text('LOGO', left + 20, 31.5, { align: 'center' });
   doc.setTextColor(0);
-  doc.setFont('helvetica', 'bold');
+  doc.setFont(PDF_FONT, 'bold');
   doc.setFontSize(16);
   doc.text(BUSINESS.name, right, 25, { align: 'right' });
-  doc.setFont('helvetica', 'normal');
+  doc.setFont(PDF_FONT, 'normal');
   doc.setFontSize(9);
   doc.setTextColor(90);
   doc.text([...BUSINESS.address, 'Tel: ' + BUSINESS.phone, 'VAT no: ' + BUSINESS.vatNumber], right, 31, { align: 'right', lineHeightFactor: 1.4 });
@@ -283,24 +325,24 @@ function downloadInvoice() {
   doc.line(left, 58, right, 58);
 
   // Invoice number and dates.
-  doc.setFont('helvetica', 'bold');
+  doc.setFont(PDF_FONT, 'bold');
   doc.setFontSize(22);
   doc.setTextColor(...ACCENT);
   doc.text('INVOICE', left, 78);
   doc.setTextColor(0);
   doc.setFontSize(10);
   doc.text(['Invoice number', 'Invoice date', 'Due date'], 125, 70, { lineHeightFactor: 1.6 });
-  doc.setFont('helvetica', 'normal');
+  doc.setFont(PDF_FONT, 'normal');
   doc.text([quote.invoiceNumber, ukDate(invoiceDate), ukDate(dueDate)], right, 70, { align: 'right', lineHeightFactor: 1.6 });
 
   // Client.
   y = 100;
-  doc.setFont('helvetica', 'bold');
+  doc.setFont(PDF_FONT, 'bold');
   doc.setFontSize(9);
   doc.setTextColor(...ACCENT);
   doc.text('BILL TO', left, y);
   doc.setTextColor(0);
-  doc.setFont('helvetica', 'normal');
+  doc.setFont(PDF_FONT, 'normal');
   doc.setFontSize(10);
   const client = quote.client;
   const clientLines = [client.name, ...client.address.split('\n'), client.email, client.phone].filter(Boolean);
@@ -312,7 +354,7 @@ function downloadInvoice() {
   doc.setLineWidth(0.2);
   const cols = { qty: 125, price: 157, total: right };
   const header = () => {
-    doc.setFont('helvetica', 'bold');
+    doc.setFont(PDF_FONT, 'bold');
     doc.setFontSize(9);
     doc.setTextColor(90);
     doc.text('DESCRIPTION', left, y);
@@ -321,7 +363,7 @@ function downloadInvoice() {
     doc.text('TOTAL', cols.total, y, { align: 'right' });
     doc.setTextColor(0);
     doc.line(left, y + 3, right, y + 3);
-    doc.setFont('helvetica', 'normal');
+    doc.setFont(PDF_FONT, 'normal');
     doc.setFontSize(10);
     y += 10;
   };
@@ -359,12 +401,12 @@ function downloadInvoice() {
   }
   y += 10;
 
-  doc.setFont('helvetica', 'bold');
+  doc.setFont(PDF_FONT, 'bold');
   doc.setFontSize(9);
   doc.setTextColor(...ACCENT);
   doc.text('PAYMENT TERMS', left, y);
   doc.setTextColor(0);
-  doc.setFont('helvetica', 'normal');
+  doc.setFont(PDF_FONT, 'normal');
   doc.setFontSize(10);
   doc.text([
     ...doc.splitTextToSize(`Please pay within ${PAYMENT_DAYS} days, by ${ukDate(dueDate)}, by bank transfer.`, 80),
@@ -385,7 +427,7 @@ function downloadInvoice() {
   doc.setDrawColor(...ACCENT);
   doc.setLineWidth(0.4);
   doc.rect(115, y, right - 115, 14, 'FD');
-  doc.setFont('helvetica', 'bold');
+  doc.setFont(PDF_FONT, 'bold');
   doc.setFontSize(12);
   doc.text('Total due', 120, y + 9);
   doc.setFontSize(14);
