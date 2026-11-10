@@ -7,7 +7,9 @@ Brightwater Plumbing needs a phone-friendly tool to make quotes, turn them into 
 
 1. **Folder structure and blank page.** (Done)
 
-Built early, at the user's request: client details fields (name, address, email, phone) and a line-items section with labour as a fixed price and a parts table (description, cost, markup, price) with add and remove buttons. Saving customers (step 3) and picking one on the quote (step 4) are still to do.
+Built early, at the user's request: client details fields (name, address, email, phone) and a line-items section with labour as a fixed price and a parts table (description, cost, markup, price) with add and remove buttons. Also built early: quotes and customers are saved in the browser (localStorage) when a quote is saved, and a Saved Quotes list lets the user reopen or delete a quote. Picking a saved customer on the quote (step 4) is still to do. localStorage only keeps data on one device, so sharing between both users (step 9) is still to do.
+
+Also built early (parts of steps 7 and 8): a Download PDF Invoice button, using jsPDF loaded from cdnjs. It saves the quote and gives it the next invoice number (INV-0001, INV-0002 and so on). That number stays with the quote if the invoice is downloaded again. The PDF shows the business name, a logo placeholder, address, phone and VAT number, the invoice number, invoice date and due date (14 days), the line items, the totals and the bank transfer details. Business and bank details are placeholders until step 2. Quote PDFs are still to do.
 
 2. **Business details.** Logo, address, phone number, VAT number and bank details, plus the default parts markup.
 3. **Customer list.** Save name, address, email and phone.

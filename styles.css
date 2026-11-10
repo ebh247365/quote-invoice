@@ -78,6 +78,34 @@ td {
   font-size: 1.25rem;
 }
 
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+#download-invoice {
+  margin-top: 0.5rem;
+}
+
+#saved-quotes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#saved-quotes li {
+  border: 1px solid #ccc;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.saved-info {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.5rem;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

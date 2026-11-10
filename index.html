@@ -48,8 +48,33 @@
         <dt>VAT (20%)</dt><dd id="vat">£0.00</dd>
         <dt class="grand">Total</dt><dd id="total" class="grand">£0.00</dd>
       </dl>
+      <div class="actions">
+        <button type="button" id="save-quote">Save quote</button>
+        <button type="button" id="new-quote">New quote</button>
+      </div>
+      <button type="button" id="download-invoice">Download PDF invoice</button>
+      <p id="save-message" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Saved quotes</h2>
+      <p id="no-quotes">No saved quotes yet.</p>
+      <ul id="saved-quotes"></ul>
     </section>
   </main>
+
+  <template id="saved-quote">
+    <li>
+      <div class="saved-info">
+        <strong class="saved-name"></strong>
+        <span class="saved-details"></span>
+      </div>
+      <div class="actions">
+        <button type="button" class="open-quote">Open</button>
+        <button type="button" class="delete-quote">Delete</button>
+      </div>
+    </li>
+  </template>
 
   <template id="part-row">
     <tr>
@@ -63,6 +88,7 @@
     </tr>
   </template>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
