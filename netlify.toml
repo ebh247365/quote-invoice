@@ -1,0 +1,19 @@
+# Netlify settings for the Quote & Invoice Generator.
+# This is a plain static site, so there is nothing to build.
+
+[build]
+  publish = "."   # serve the files straight from the project folder
+  command = ""    # no build step
+
+# Keep the project notes private: they are in the folder but are not part of the app.
+[[redirects]]
+  from = "/docs/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/CLAUDE.md"
+  to = "/404"
+  status = 404
+  force = true
