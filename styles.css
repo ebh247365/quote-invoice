@@ -106,6 +106,13 @@ td {
   margin-bottom: 0.5rem;
 }
 
+footer {
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: #555;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
